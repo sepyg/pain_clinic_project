@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ condition.title }} | درمان غیرجراحی در تبریز{% endblock %}
+{% block meta_description %}{{ condition.short_desc|truncatechars:155 }}{% endblock %}
+
+{% block content %}
+<section class="max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 flex flex-col gap-6">
+  <nav aria-label="مسیر صفحه" class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500">
+    <a href="{% url 'home' %}" class="hover:text-clinic-blue transition-colors">صفحه اصلی</a>
+    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+    <a href="{% url 'condition_list' %}" class="hover:text-clinic-blue transition-colors">بیماری‌های قابل درمان</a>
+    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+    <span class="text-clinic-navy">{{ condition.title }}</span>
+  </nav>
+
+  <article class="bg-white rounded-3xl p-6 sm:p-10 border border-clinic-blue/20 shadow-sm flex flex-col gap-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-clinic-blue/10 text-clinic-navy">{{ condition.get_category_display }}</span>
+      {% if condition.en_title %}<span class="text-xs font-semibold text-slate-400" dir="ltr">{{ condition.en_title }}</span>{% endif %}
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-black text-clinic-navy leading-snug">{{ condition.title }}</h1>
+    <p class="text-sm sm:text-base text-slate-600 leading-8 text-justify">{{ condition.short_desc }}</p>
+
+    <div class="bg-clinic-surface p-5 rounded-2xl border border-clinic-blue/20 flex flex-col gap-2">
+      <span class="text-xs sm:text-sm font-extrabold text-clinic-blue flex items-center gap-1.5">
+        <i data-lucide="sparkles" class="w-4 h-4 text-clinic-teal"></i>
+        پروتکل درمان غیرجراحی در کلینیک دکتر قدرتی
+      </span>
+      <p class="text-xs sm:text-sm font-bold text-slate-700 leading-7">{{ condition.method }}</p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <div class="flex-1 min-w-[150px] bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+        <span class="text-[11px] text-slate-500 block">مدت زمان</span>
+        <strong class="text-xs sm:text-sm font-black text-clinic-navy">{{ condition.duration }}</strong>
+      </div>
+      <div class="flex-1 min-w-[150px] bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+        <span class="text-[11px] text-slate-500 block">دوره نقاهت</span>
+        <strong class="text-xs sm:text-sm font-black text-clinic-navy">{{ condition.recovery }}</strong>
+      </div>
+      <div class="flex-1 min-w-[150px] bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+        <span class="text-[11px] text-slate-500 block">میزان بهبودی</span>
+        <strong class="text-xs sm:text-sm font-black text-clinic-teal">{{ condition.success_rate }}</strong>
+      </div>
+    </div>
+
+    {% if condition.highlights %}
+      <div class="flex flex-col gap-2.5">
+        <h2 class="text-base font-black text-clinic-navy">مزایای این روش درمانی</h2>
+        {% for h in condition.highlights %}
+          <div class="flex items-start gap-2.5 bg-clinic-surface/60 p-3.5 rounded-xl border border-clinic-blue/10">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-clinic-teal shrink-0 mt-0.5"></i>
+            <span class="text-xs sm:text-sm font-semibold text-slate-700">{{ h }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+      <a href="{% url 'contact' %}?pain_area={{ condition.title|urlencode }}" class="px-6 py-3.5 rounded-2xl bg-gradient-to-l from-clinic-blue to-clinic-navy hover:from-clinic-navy hover:to-clinic-blue text-white text-sm font-black shadow-md flex items-center gap-2 transition-all">
+        <i data-lucide="calendar" class="w-4 h-4 text-[#80ffea]"></i>
+        <span>رزرو نوبت برای درمان</span>
+      </a>
+      <a href="{% url 'condition_list' %}" class="px-5 py-3.5 rounded-2xl bg-clinic-surface text-clinic-navy text-sm font-bold hover:bg-clinic-blue/15 transition-colors">
+        مشاهده سایر بیماری‌ها
+      </a>
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} | {{ clinic.clinic_name|default:"کلینیک درد دکتر محمدحسین قدرتی" }}{% endblock %}
+{% block meta_description %}{{ article.summary|truncatechars:155 }}{% endblock %}
+
+{% block content %}
+<section class="max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 flex flex-col gap-6">
+  <nav aria-label="مسیر صفحه" class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500">
+    <a href="{% url 'home' %}" class="hover:text-clinic-blue transition-colors">صفحه اصلی</a>
+    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+    <a href="{% url 'article_list' %}" class="hover:text-clinic-blue transition-colors">مقالات آموزشی</a>
+    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+    <span class="text-clinic-navy truncate max-w-xs">{{ article.title }}</span>
+  </nav>
+
+  <article class="bg-white rounded-3xl overflow-hidden border border-clinic-blue/20 shadow-sm">
+    {% if article.featured_image %}
+      <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-full h-64 sm:h-80 object-cover">
+    {% else %}
+      <div class="h-32 bg-gradient-to-l from-clinic-navy via-[#006da3] to-clinic-blue px-6 sm:px-10 flex items-center justify-between text-white">
+        <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white/15 border border-white/25">{{ article.get_category_display }}</span>
+        <span class="text-xs font-bold text-sky-100">{{ article.jalali_date }} — {{ article.read_time }}</span>
+      </div>
+    {% endif %}
+
+    <div class="p-6 sm:p-10 flex flex-col gap-6">
+      <h1 class="text-2xl sm:text-3xl font-black text-clinic-navy leading-snug">{{ article.title }}</h1>
+      <p class="text-sm sm:text-base text-slate-700 font-medium leading-8 text-justify">{{ article.summary }}</p>
+
+      {% if article.clinical_note %}
+        <div class="bg-gradient-to-l from-clinic-teal/15 to-clinic-surface p-5 rounded-2xl border-r-4 border-clinic-teal">
+          <span class="text-xs sm:text-sm font-extrabold text-clinic-navy block mb-1">نکته بالینی {{ clinic.doctor_name|default:"دکتر محمدحسین قدرتی" }}:</span>
+          <p class="text-xs sm:text-sm text-slate-700 font-semibold leading-7">{{ article.clinical_note }}</p>
+        </div>
+      {% endif %}
+
+      {% for sec in article.sections %}
+        <div class="flex flex-col gap-2">
+          <h2 class="text-lg font-black text-clinic-navy">{{ sec.heading }}</h2>
+          <p class="text-sm text-slate-600 leading-8 text-justify">{{ sec.body }}</p>
+        </div>
+      {% endfor %}
+
+      {% if article.takeaways %}
+        <div class="bg-clinic-surface p-5 rounded-2xl border border-clinic-blue/15 flex flex-col gap-2.5">
+          <h2 class="text-sm sm:text-base font-black text-clinic-navy">جمع‌بندی و توصیه‌های کلیدی</h2>
+          {% for t in article.takeaways %}
+            <div class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 font-semibold">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-clinic-teal shrink-0 mt-1"></i>
+              <span>{{ t }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+        <a href="{% url 'contact' %}" class="px-6 py-3.5 rounded-2xl bg-clinic-blue hover:bg-clinic-navy text-white text-sm font-black transition-colors flex items-center gap-2">
+          <i data-lucide="calendar" class="w-4 h-4"></i>
+          <span>نوبت‌دهی و مشاوره در کلینیک</span>
+        </a>
+        <a href="{% url 'article_list' %}" class="px-5 py-3.5 rounded-2xl bg-clinic-surface text-clinic-navy text-sm font-bold hover:bg-clinic-blue/15 transition-colors">
+          بازگشت به فهرست مقالات
+        </a>
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

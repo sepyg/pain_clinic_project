@@ -1,0 +1,110 @@
+<header x-data="{ openDropdown: null, mobileOpen: false, mobileAcc: null, logoOk: true }" class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md shadow-[0_4px_20px_-4px_rgba(0,85,128,0.1)] border-b border-clinic-blue/15">
+  <div class="bg-gradient-to-l from-clinic-navy via-[#006699] to-clinic-blue text-white text-xs py-2 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-y-2 gap-x-4">
+      <div class="flex items-center gap-2">
+        <span class="flex h-2 w-2 relative shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-clinic-mint opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-clinic-mint"></span>
+        </span>
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-200 shrink-0"></i>
+        <span class="font-medium text-sky-50 leading-relaxed text-[11px] sm:text-xs">
+          کلینیک فوق تخصصی درد در تبریز — {{ clinic.address_short|default:"چهارراه باغشمال، ابتدای ۱۷ شهریور جدید، ساختمان ۱۰، طبقه ۵" }}
+        </span>
+      </div>
+      {% if clinic %}
+      <div class="flex flex-wrap items-center gap-2 font-semibold text-white mr-auto sm:mr-0" dir="ltr">
+        <div class="flex items-center gap-1.5 bg-white/10 hover:bg-white/15 px-2.5 py-1 rounded-full border border-white/15 transition-colors">
+          <i data-lucide="phone" class="w-3.5 h-3.5 text-clinic-mint"></i>
+          <div class="flex items-center gap-2 text-[11px] sm:text-xs">
+            {% for p in clinic.phone_list %}
+              <a href="{{ p.tel }}" class="hover:text-clinic-mint transition-colors tracking-wider">{{ p.display }}</a>
+              {% if not forloop.last %}<span class="text-sky-300/50 select-none">|</span>{% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <a href="{% url 'home' %}" class="flex items-center gap-3 sm:gap-3.5 group shrink-0 text-right">
+      <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-clinic-surface to-[#e0f1fa] border-2 border-clinic-blue/25 flex items-center justify-center overflow-hidden shadow-sm group-hover:border-clinic-blue transition-all">
+        <img x-show="logoOk" @error="logoOk = false" src="https://godrati.com/images/logo.png" referrerpolicy="no-referrer" alt="لوگوی کلینیک" class="w-10 h-10 sm:w-11 sm:h-11 object-contain">
+        <i x-show="!logoOk" x-cloak data-lucide="stethoscope" class="w-7 h-7 text-clinic-blue stroke-[2.2]"></i>
+        <span class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-l from-clinic-blue to-clinic-teal"></span>
+      </div>
+      <div class="flex flex-col">
+        <div class="flex items-center gap-2">
+          <span class="text-base sm:text-xl font-extrabold text-clinic-navy group-hover:text-clinic-blue transition-colors tracking-tight">{{ clinic.doctor_name|default:"دکتر محمدحسین قدرتی" }}</span>
+          <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-clinic-teal/15 text-[#007f72] border border-clinic-teal/30">تبریز</span>
+        </div>
+        <span class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">فلوشیپ فوق تخصصی درد و درمان‌های غیرجراحی</span>
+      </div>
+    </a>
+
+    {% with url_name=request.resolver_match.url_name %}
+    <nav aria-label="منوی اصلی" class="hidden lg:flex items-center justify-center gap-1 xl:gap-1.5">
+      <a href="{% url 'about' %}" class="px-3.5 xl:px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if url_name == 'about' %}text-clinic-blue bg-clinic-surface{% else %}text-slate-700 hover:text-clinic-blue hover:bg-clinic-surface/80{% endif %}">درباره ما</a>
+      <a href="{% url 'condition_list' %}" class="px-3.5 xl:px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if url_name == 'condition_list' or url_name == 'condition_detail' %}text-clinic-blue bg-clinic-surface{% else %}text-slate-700 hover:text-clinic-blue hover:bg-clinic-surface/80{% endif %}">بیماری‌ها</a>
+      <a href="{% url 'article_list' %}" class="px-3.5 xl:px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if url_name == 'article_list' or url_name == 'article_detail' %}text-clinic-blue bg-clinic-surface{% else %}text-slate-700 hover:text-clinic-blue hover:bg-clinic-surface/80{% endif %}">مقالات</a>
+      <a href="{% url 'gallery_list' %}" class="px-3.5 xl:px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if url_name == 'gallery_list' %}text-clinic-blue bg-clinic-surface{% else %}text-slate-700 hover:text-clinic-blue hover:bg-clinic-surface/80{% endif %}">نگارخانه</a>
+      {% for grp in treatment_groups %}
+        <div class="relative" @mouseenter="openDropdown = '{{ grp.key }}'" @mouseleave="openDropdown = null">
+          <a href="{% url 'treatment_group' grp.key %}" class="relative flex items-center gap-1.5 px-3.5 xl:px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if request.resolver_match.kwargs.group_key == grp.key %}text-clinic-blue bg-clinic-surface{% else %}text-slate-700 hover:text-clinic-blue hover:bg-clinic-surface/80{% endif %}">
+            <span>{{ grp.nav_label }}</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200" :class="openDropdown === '{{ grp.key }}' ? 'rotate-180 text-clinic-blue' : ''"></i>
+          </a>
+          <div x-show="openDropdown === '{{ grp.key }}'" x-cloak class="absolute right-0 top-full pt-2 w-72 z-50 animate-fade-down">
+            <div class="bg-white rounded-2xl shadow-2xl border border-clinic-blue/20 overflow-hidden p-2 flex flex-col gap-0.5">
+              {% for sub in grp.sub_topics.all %}
+                <a href="{% url 'treatment_detail' grp.key sub.slug %}" class="w-full text-right group flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-clinic-surface hover:text-clinic-blue hover:pr-5 transition-all">
+                  <span class="w-1.5 h-1.5 rounded-full bg-clinic-teal group-hover:bg-clinic-blue shrink-0"></span>
+                  <span>{{ sub.label }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+      <a href="{% url 'contact' %}" class="px-3.5 xl:px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if url_name == 'contact' %}text-clinic-blue bg-clinic-surface{% else %}text-slate-700 hover:text-clinic-blue hover:bg-clinic-surface/80{% endif %}">تماس با ما</a>
+    </nav>
+    {% endwith %}
+
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="{% url 'contact' %}" class="hidden sm:flex items-center gap-2 bg-gradient-to-l from-clinic-blue to-[#006da3] hover:from-clinic-navy hover:to-[#0077b3] text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl shadow-md shadow-clinic-blue/25 transition-all hover:-translate-y-0.5">
+        <i data-lucide="calendar" class="w-4 h-4 text-[#80ffea]"></i>
+        <span>نوبت‌دهی و روزهای ویزیت</span>
+      </a>
+      <button type="button" @click="mobileOpen = !mobileOpen" class="lg:hidden flex items-center justify-center w-11 h-11 rounded-xl bg-clinic-surface text-clinic-navy border border-clinic-blue/20 hover:bg-clinic-blue hover:text-white transition-colors cursor-pointer" aria-label="منوی موبایل">
+        <i x-show="!mobileOpen" data-lucide="menu" class="w-6 h-6"></i>
+        <i x-show="mobileOpen" x-cloak data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </div>
+
+  <div x-show="mobileOpen" x-cloak class="lg:hidden bg-white border-t border-clinic-blue/15 px-4 pt-3 pb-6 flex flex-col gap-1.5 shadow-2xl animate-fade-down">
+    <a href="{% url 'about' %}" class="py-3 px-4 rounded-xl bg-slate-50/70 text-sm font-bold text-slate-700 hover:text-clinic-blue">درباره ما</a>
+    <a href="{% url 'condition_list' %}" class="py-3 px-4 rounded-xl bg-slate-50/70 text-sm font-bold text-slate-700 hover:text-clinic-blue">بیماری‌های قابل درمان</a>
+    <a href="{% url 'article_list' %}" class="py-3 px-4 rounded-xl bg-slate-50/70 text-sm font-bold text-slate-700 hover:text-clinic-blue">مقالات</a>
+    <a href="{% url 'gallery_list' %}" class="py-3 px-4 rounded-xl bg-slate-50/70 text-sm font-bold text-slate-700 hover:text-clinic-blue">نگارخانه</a>
+    {% for grp in treatment_groups %}
+      <div class="flex flex-col rounded-xl border border-slate-100 overflow-hidden">
+        <button type="button" @click="mobileAcc = mobileAcc === '{{ grp.key }}' ? null : '{{ grp.key }}'" class="w-full text-right py-3 px-4 bg-slate-50/70 text-sm font-bold text-slate-700 flex items-center justify-between cursor-pointer">
+          <span>{{ grp.nav_label }}</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" :class="mobileAcc === '{{ grp.key }}' ? 'rotate-180 text-clinic-blue' : 'text-slate-400'"></i>
+        </button>
+        <div x-show="mobileAcc === '{{ grp.key }}'" x-cloak class="bg-clinic-surface/60 px-4 py-2 flex flex-col gap-1 border-t border-clinic-blue/10">
+          <a href="{% url 'treatment_group' grp.key %}" class="py-2 px-3 rounded-lg text-xs font-extrabold text-clinic-navy hover:bg-white">همه سرفصل‌های {{ grp.nav_label }}</a>
+          {% for sub in grp.sub_topics.all %}
+            <a href="{% url 'treatment_detail' grp.key sub.slug %}" class="py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white hover:text-clinic-blue flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-clinic-teal shrink-0"></span>
+              <span>{{ sub.label }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+    <a href="{% url 'contact' %}" class="py-3 px-4 rounded-xl bg-slate-50/70 text-sm font-bold text-slate-700 hover:text-clinic-blue">تماس با ما</a>
+  </div>
+</header>

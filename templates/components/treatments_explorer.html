@@ -1,0 +1,156 @@
+<section
+  id="treatments-explorer"
+  data-initial-tab="{{ treatment_groups.0.key|default:'ozone' }}"
+  data-initial-topic="{{ treatment_groups.0.sub_topics.first.slug|default:'ozone-disc' }}"
+  x-data="{ tab: $el.dataset.initialTab, topic: $el.dataset.initialTopic }"
+  @select-treatment.window="tab = $event.detail.group; topic = $event.detail.topic"
+  class="py-12 sm:py-16 bg-white border-t border-clinic-blue/15">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="flex flex-col gap-2.5 max-w-2xl">
+        <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-clinic-surface border border-clinic-blue/20 text-clinic-blue text-xs font-extrabold">
+          <i data-lucide="zap" class="w-4 h-4 text-clinic-teal"></i>
+          <span>دانشنامه تخصصی اوزون‌تراپی و پی آر پی (PRP)</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-clinic-navy tracking-tight">بررسی جامع روش‌های بازساختی و غیرجراحی دیسک و آرتروز</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">تمامی ۱۰ سرفصل تخصصی منوی «اوزون تراپی» و «پی ار پی» را در پنل تعاملی زیر انتخاب و مطالعه فرمایید.</p>
+      </div>
+
+      <div class="flex items-center gap-2 bg-clinic-surface p-2 rounded-2xl border border-clinic-blue/20 self-start">
+        {% for grp in treatment_groups %}
+          <button
+            type="button"
+            data-key="{{ grp.key }}"
+            data-first-topic="{{ grp.sub_topics.first.slug }}"
+            @click="tab = $el.dataset.key; topic = $el.dataset.firstTopic"
+            class="px-5 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 cursor-pointer"
+            :class="tab === $el.dataset.key ? 'bg-gradient-to-l from-clinic-navy to-clinic-blue text-white shadow-md' : 'text-slate-700 hover:bg-white'">
+            <i data-lucide="{% if grp.key == 'ozone' %}sparkles{% else %}heart-pulse{% endif %}" class="w-4 h-4 text-clinic-mint"></i>
+            <span>{{ grp.nav_label }} ({{ grp.sub_topics.count }} سرفصل)</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% for grp in treatment_groups %}
+      <div
+        x-show="tab === '{{ grp.key }}'"
+        {% if not forloop.first %}x-cloak{% endif %}
+        class="flex flex-col lg:flex-row items-stretch gap-6 bg-clinic-surface rounded-3xl p-5 sm:p-7 border border-clinic-blue/20">
+
+        <!-- Right Sidebar: 5 Sub-topics -->
+        <div class="lg:w-80 shrink-0 flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <div class="px-3 py-2 rounded-xl bg-clinic-navy text-white text-xs font-extrabold">{{ grp.title }}</div>
+            {% for sub in grp.sub_topics.all %}
+              <button
+                type="button"
+                data-slug="{{ sub.slug }}"
+                @click="topic = $el.dataset.slug"
+                class="text-right px-4 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-between border cursor-pointer"
+                :class="topic === $el.dataset.slug ? 'bg-clinic-blue text-white border-clinic-blue shadow-md' : 'bg-white text-slate-700 border-clinic-blue/15 hover:border-clinic-blue'">
+                <span class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-lg text-xs flex items-center justify-center font-black shrink-0" :class="topic === $el.dataset.slug ? 'bg-white/20 text-white' : 'bg-clinic-surface text-clinic-blue'">{{ forloop.counter }}</span>
+                  <span>{{ sub.label }}</span>
+                </span>
+                <i data-lucide="chevron-left" class="w-4 h-4 shrink-0"></i>
+              </button>
+            {% endfor %}
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-clinic-blue/15 flex flex-col gap-2">
+            <span class="text-xs font-black text-clinic-navy">نیاز به بررسی MRI دارید؟</span>
+            <p class="text-[11px] text-slate-600 leading-relaxed">تشخیص اینکه اوزون‌تراپی یا PRP برای شما مناسب‌تر است پس از معاینه حضوری توسط دکتر قدرتی انجام می‌شود.</p>
+            <button type="button" @click="$store.ui.goToSection('contact')" class="mt-1 py-2.5 px-3 rounded-xl bg-clinic-teal hover:bg-[#008577] text-white text-xs font-extrabold text-center transition-colors cursor-pointer">رزرو نوبت ارزیابی و مشاوره</button>
+          </div>
+        </div>
+
+        <!-- Left Detail Panel -->
+        <div class="flex-1 bg-white rounded-3xl p-6 sm:p-8 border border-clinic-blue/15 shadow-sm flex flex-col justify-between gap-6">
+          {% for sub in grp.sub_topics.all %}
+            <div x-show="topic === '{{ sub.slug }}'" {% if not forloop.first %}x-cloak{% endif %} class="flex flex-col justify-between gap-6 h-full animate-fade-down">
+              <div class="flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <span class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-clinic-teal/15 text-[#007f72]">{{ sub.label }}</span>
+                  <a href="{% url 'treatment_detail' grp.key sub.slug %}" class="text-xs font-bold text-clinic-blue hover:underline flex items-center gap-1">
+                    <span>صفحه اختصاصی این سرفصل</span>
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                  </a>
+                </div>
+
+                <h3 class="text-lg sm:text-2xl font-black text-clinic-navy leading-snug">{{ sub.heading }}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-8 text-justify">{{ sub.summary }}</p>
+
+                <div class="flex flex-col gap-2.5 pt-2">
+                  <span class="text-xs sm:text-sm font-black text-clinic-navy">نکات علمی و بالینی این سرفصل:</span>
+                  {% for pt in sub.points %}
+                    <div class="flex items-start gap-2.5 bg-clinic-surface/70 p-3.5 rounded-2xl border border-clinic-blue/15">
+                      <i data-lucide="check-circle-2" class="w-5 h-5 text-clinic-teal shrink-0 mt-0.5"></i>
+                      <span class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">{{ pt }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                <div class="flex-1 min-w-[130px] bg-clinic-surface p-3 rounded-xl">
+                  <span class="text-[11px] text-slate-500 block">مدت زمان</span>
+                  <strong class="text-xs sm:text-sm font-black text-clinic-navy">{{ sub.stat_time }}</strong>
+                </div>
+                <div class="flex-1 min-w-[130px] bg-clinic-surface p-3 rounded-xl">
+                  <span class="text-[11px] text-slate-500 block">نوع بی‌حسی</span>
+                  <strong class="text-xs sm:text-sm font-black text-clinic-navy">{{ sub.stat_anesthesia }}</strong>
+                </div>
+                <div class="flex-1 min-w-[130px] bg-clinic-surface p-3 rounded-xl">
+                  <span class="text-[11px] text-slate-500 block">نتیجه بالینی</span>
+                  <strong class="text-xs sm:text-sm font-black text-clinic-teal">{{ sub.stat_success }}</strong>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <!-- Comparison Table -->
+    <div class="bg-white rounded-3xl border border-clinic-blue/20 overflow-hidden shadow-sm">
+      <div class="bg-gradient-to-l from-clinic-navy to-clinic-blue px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-black">مقایسه درمان‌های غیرجراحی کلینیک درد (اوزون و PRP) با جراحی باز</h3>
+        <span class="text-xs text-sky-100">راهنمای تصمیم‌گیری آگاهانه بیماران</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-xs sm:text-sm">
+          <thead class="bg-clinic-surface text-clinic-navy font-black border-b border-clinic-blue/15">
+            <tr>
+              <th class="py-3.5 px-4">شاخص مقایسه</th>
+              <th class="py-3.5 px-4 text-clinic-blue">درمان غیرجراحی (اوزون‌تراپی / PRP / لیزر)</th>
+              <th class="py-3.5 px-4 text-slate-500">جراحی باز سنتی</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 font-semibold text-slate-700">
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-clinic-navy">نوع بی‌حسی و بستری</td>
+              <td class="py-3.5 px-4 text-[#007f72]">معمولاً بی‌حسی موضعی — سرپایی و ترخیص در همان روز</td>
+              <td class="py-3.5 px-4 text-slate-500">بیهوشی عمومی کامل — بستری بیمارستانی</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-clinic-navy">برش جراحی و چسبندگی</td>
+              <td class="py-3.5 px-4 text-[#007f72]">بدون برش و بخیه — احتمال بسیار کمتر چسبندگی کانال نخاعی</td>
+              <td class="py-3.5 px-4 text-slate-500">برش بافت و عضله — احتمال فیبروز و چسبندگی پس از عمل</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-clinic-navy">دوره نقاهت و بازگشت به کار</td>
+              <td class="py-3.5 px-4 text-[#007f72]">۲۴ تا ۴۸ ساعت استراحت سبک (بسته به شرایط بیمار)</td>
+              <td class="py-3.5 px-4 text-slate-500">چندین هفته تا چند ماه استراحت و محدودیت حرکتی</td>
+            </tr>
+            <tr>
+              <td class="py-3.5 px-4 font-bold text-clinic-navy">ایمنی برای سالمندان</td>
+              <td class="py-3.5 px-4 text-[#007f72]">عموماً گزینه‌ای کم‌ریسک‌تر برای بیماران قلبی، دیابتی و فشارخونی</td>
+              <td class="py-3.5 px-4 text-slate-500">ریسک بالاتر بیهوشی و عوارض پس از عمل در سنین بالا</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

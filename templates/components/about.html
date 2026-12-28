@@ -1,0 +1,79 @@
+<section id="about" class="py-12 sm:py-16 bg-white border-t border-clinic-blue/15">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-10">
+    <div class="flex flex-col lg:flex-row items-stretch justify-between gap-8 lg:gap-12">
+      <!-- Right: Biography & Credentials -->
+      <div class="flex-1 flex flex-col justify-between gap-6">
+        <div class="flex flex-col gap-3.5">
+          <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-clinic-surface border border-clinic-blue/20 text-clinic-blue text-xs font-extrabold">
+            <i data-lucide="user-check" class="w-4 h-4 text-clinic-teal"></i>
+            <span>معرفی کلینیک فوق تخصصی درد (درباره ما)</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-black text-clinic-navy leading-snug">
+            {{ clinic.doctor_name|default:"دکتر محمدحسین قدرتی" }} — {{ clinic.doctor_title|default:"متخصص بیهوشی و فلوشیپ فوق تخصصی درد" }} در تبریز
+          </h2>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-8 text-justify">{{ clinic.about_intro }}</p>
+          <p class="text-xs sm:text-sm text-slate-600 leading-8 text-justify">{{ clinic.about_details }}</p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <div class="flex-1 min-w-[230px] bg-clinic-surface/80 rounded-2xl p-4 border border-clinic-blue/15 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-clinic-blue text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="award" class="w-5 h-5"></i></div>
+            <div><h3 class="text-xs sm:text-sm font-black text-clinic-navy">فلوشیپ فوق تخصصی درد</h3><p class="text-xs text-slate-600 leading-relaxed mt-1">دارای بورد تخصصی بیهوشی و فوق تخصص کنترل و درمان‌های غیرجراحی درد</p></div>
+          </div>
+          <div class="flex-1 min-w-[230px] bg-clinic-surface/80 rounded-2xl p-4 border border-clinic-blue/15 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-clinic-blue text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="award" class="w-5 h-5"></i></div>
+            <div><h3 class="text-xs sm:text-sm font-black text-clinic-navy">تزریق تحت هدایت تصویربرداری</h3><p class="text-xs text-slate-600 leading-relaxed mt-1">دقت بالا در تزریقات ستون فقرات و مفاصل با فلوروسکوپی و سونوگرافی</p></div>
+          </div>
+          <div class="flex-1 min-w-[230px] bg-clinic-surface/80 rounded-2xl p-4 border border-clinic-blue/15 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-clinic-blue text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="award" class="w-5 h-5"></i></div>
+            <div><h3 class="text-xs sm:text-sm font-black text-clinic-navy">پرهیز از جراحی باز و بیهوشی</h3><p class="text-xs text-slate-600 leading-relaxed mt-1">انجام اغلب پروسیجرها با بی‌حسی موضعی و ترخیص بیمار در همان روز</p></div>
+          </div>
+          <div class="flex-1 min-w-[230px] bg-clinic-surface/80 rounded-2xl p-4 border border-clinic-blue/15 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-clinic-blue text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="award" class="w-5 h-5"></i></div>
+            <div><h3 class="text-xs sm:text-sm font-black text-clinic-navy">پزشکی بازساختی (Ozone &amp; PRP)</h3><p class="text-xs text-slate-600 leading-relaxed mt-1">بهره‌گیری از ژنراتور استاندارد اوزون پزشکی و کیت‌های تغلیظ پلاکت PRP</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left: Doctor Profile Card -->
+      <div class="lg:w-[400px] shrink-0 flex flex-col justify-between bg-gradient-to-b from-clinic-navy to-clinic-blue rounded-3xl p-6 text-white shadow-xl">
+        <div class="flex flex-col items-center text-center gap-3 pb-6 border-b border-white/15">
+          <div class="w-24 h-24 rounded-3xl bg-white/15 border-2 border-white/30 flex items-center justify-center shadow-lg">
+            <i data-lucide="stethoscope" class="w-12 h-12 text-[#80ffea]"></i>
+          </div>
+          <div>
+            <span class="px-3 py-1 rounded-full bg-clinic-teal text-white text-[11px] font-extrabold">بورد تخصصی و فوق تخصصی درد</span>
+            <h3 class="text-xl font-black mt-2">{{ clinic.doctor_name|default:"دکتر محمدحسین قدرتی" }}</h3>
+            <p class="text-xs text-sky-100 mt-1">مؤسس کلینیک فوق تخصصی درد در تبریز</p>
+          </div>
+        </div>
+
+        <div class="py-6 flex flex-wrap gap-3">
+          <div class="flex-1 min-w-[140px] bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15 text-center">
+            <span class="text-lg sm:text-xl font-black text-[#80ffea] block">+۱۵ سال</span>
+            <span class="text-[11px] text-sky-100 font-medium mt-1 block">سابقه تخصصی بالینی و درمانی</span>
+          </div>
+          <div class="flex-1 min-w-[140px] bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15 text-center">
+            <span class="text-lg sm:text-xl font-black text-[#80ffea] block">۸۰–۹۰٪</span>
+            <span class="text-[11px] text-sky-100 font-medium mt-1 block">موفقیت درمانی غیرجراحی دیسک</span>
+          </div>
+          <div class="flex-1 min-w-[140px] bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15 text-center">
+            <span class="text-lg sm:text-xl font-black text-[#80ffea] block">سرپایی</span>
+            <span class="text-[11px] text-sky-100 font-medium mt-1 block">بدون نیاز به بیهوشی عمومی</span>
+          </div>
+          <div class="flex-1 min-w-[140px] bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/15 text-center">
+            <span class="text-lg sm:text-xl font-black text-[#80ffea] block">۸ حوزه</span>
+            <span class="text-[11px] text-sky-100 font-medium mt-1 block">پوشش کامل دردهای ستون فقرات و مفاصل</span>
+          </div>
+        </div>
+
+        <a href="{% url 'contact' %}" class="w-full py-3.5 rounded-2xl bg-white text-clinic-navy hover:bg-clinic-mint font-black text-xs sm:text-sm transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="calendar" class="w-4 h-4 text-clinic-blue"></i>
+          <span>دریافت نوبت ویزیت حضوری در تبریز</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

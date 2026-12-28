@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ group.nav_label }} | {{ clinic.clinic_name|default:"کلینیک درد دکتر محمدحسین قدرتی" }}{% endblock %}
+{% block meta_description %}{{ group.subtitle }}{% endblock %}
+
+{% block content %}
+<section class="py-12 sm:py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="flex flex-col gap-2.5 max-w-2xl">
+        <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-clinic-surface border border-clinic-blue/20 text-clinic-blue text-xs font-extrabold">
+          <i data-lucide="zap" class="w-4 h-4 text-clinic-teal"></i>
+          <span>{{ group.badge }}</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-clinic-navy tracking-tight">{{ group.title }}</h1>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ group.subtitle }}</p>
+      </div>
+
+      <div class="flex items-center gap-2 bg-clinic-surface p-2 rounded-2xl border border-clinic-blue/20 self-start">
+        {% for grp in all_groups %}
+          <a href="{% url 'treatment_group' grp.key %}" class="px-5 py-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 {% if grp.key == group.key %}bg-gradient-to-l from-clinic-navy to-clinic-blue text-white shadow-md{% else %}text-slate-700 hover:bg-white{% endif %}">
+            <i data-lucide="{% if grp.key == 'ozone' %}sparkles{% else %}heart-pulse{% endif %}" class="w-4 h-4 text-clinic-mint"></i>
+            <span>{{ grp.nav_label }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-stretch gap-6">
+      {% for sub in group.sub_topics.all %}
+        <div class="flex-1 min-w-[290px] md:min-w-[340px] bg-clinic-surface/60 rounded-3xl p-6 border border-clinic-blue/20 shadow-sm hover:shadow-xl hover:border-clinic-blue transition-all flex flex-col justify-between gap-5 group">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="w-8 h-8 rounded-xl bg-clinic-blue text-white text-xs font-black flex items-center justify-center">{{ forloop.counter }}</span>
+              <span class="text-[11px] font-bold text-clinic-teal bg-white px-2.5 py-1 rounded-lg border border-clinic-teal/20">{{ sub.stat_time }}</span>
+            </div>
+            <h2 class="text-lg font-black text-clinic-navy group-hover:text-clinic-blue transition-colors">{{ sub.label }}</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify">{{ sub.summary|truncatechars:180 }}</p>
+          </div>
+          <a href="{% url 'treatment_detail' group.key sub.slug %}" class="w-full py-3 px-4 rounded-2xl bg-white group-hover:bg-clinic-blue text-clinic-navy group-hover:text-white text-xs font-extrabold flex items-center justify-between border border-clinic-blue/15 transition-colors">
+            <span>مطالعه کامل این سرفصل</span>
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

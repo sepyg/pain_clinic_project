@@ -1,0 +1,72 @@
+{% if success %}
+  <div class="my-auto py-8 flex flex-col items-center text-center gap-4">
+    <div class="w-16 h-16 rounded-3xl bg-clinic-teal/15 text-clinic-teal flex items-center justify-center">
+      <i data-lucide="check-circle" class="w-10 h-10"></i>
+    </div>
+    <h3 class="text-lg sm:text-xl font-black text-clinic-navy">درخواست نوبت شما با موفقیت ثبت شد</h3>
+    <p class="text-xs sm:text-sm text-slate-600 max-w-md leading-relaxed">
+      جناب/سرکار <strong>{{ full_name|default:"مراجعه‌کننده گرامی" }}</strong>، اطلاعات شما برای بخش پذیرش کلینیک درد دکتر قدرتی
+      {% if pain_area %}(موضوع: {{ pain_area }}){% endif %} ثبت گردید. همچنین می‌توانید در ساعات کاری مستقیماً با شماره‌های مطب تماس حاصل فرمایید.
+    </p>
+    <a href="" class="px-6 py-2.5 rounded-xl bg-clinic-blue hover:bg-clinic-navy text-white text-xs font-extrabold transition-colors cursor-pointer">
+      ثبت درخواست جدید
+    </a>
+  </div>
+{% else %}
+  <form hx-post="{% url 'submit_appointment' %}" hx-swap="outerHTML" class="flex flex-col gap-5">
+    {% csrf_token %}
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <h3 class="text-base sm:text-lg font-black text-clinic-navy">فرم ثبت درخواست نوبت و سؤال پزشکی</h3>
+      <span class="text-[11px] font-extrabold text-clinic-teal bg-clinic-teal/10 px-2.5 py-1 rounded-lg">پاسخگویی سریع</span>
+    </div>
+
+    {% if error %}
+      <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">{{ error }}</div>
+    {% endif %}
+
+    <div class="flex flex-col sm:flex-row gap-4">
+      <div class="flex-1 flex flex-col gap-1.5">
+        <label class="text-xs font-extrabold text-clinic-navy">نام و نام خانوادگی بیمار *</label>
+        <input type="text" name="full_name" required maxlength="150" autocomplete="name" value="{{ form_data.full_name|default:'' }}" placeholder="مثال: علی محمدی" class="w-full px-4 py-3 rounded-xl bg-clinic-surface border border-clinic-blue/20 text-xs sm:text-sm focus:outline-none focus:border-clinic-blue font-semibold">
+      </div>
+      <div class="flex-1 flex flex-col gap-1.5">
+        <label class="text-xs font-extrabold text-clinic-navy">شماره تلفن همراه *</label>
+        <input type="tel" name="phone" required maxlength="20" autocomplete="tel" dir="ltr" value="{{ form_data.phone|default:'' }}" placeholder="0914xxxxxxx" class="w-full px-4 py-3 rounded-xl bg-clinic-surface border border-clinic-blue/20 text-xs sm:text-sm focus:outline-none focus:border-clinic-blue font-semibold text-right">
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4">
+      <div class="flex-1 flex flex-col gap-1.5">
+        <label class="text-xs font-extrabold text-clinic-navy">ناحیه درد یا بیماری</label>
+        <select name="pain_area" class="w-full px-4 py-3 rounded-xl bg-clinic-surface border border-clinic-blue/20 text-xs sm:text-sm focus:outline-none focus:border-clinic-blue font-semibold">
+          {% for cond in conditions %}
+            <option value="{{ cond.title }}" {% if form_data.pain_area == cond.title %}selected{% endif %}>{{ cond.title }}</option>
+          {% empty %}
+            <option value="دیسک کمر و سیاتیک">دیسک کمر و سیاتیک</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="flex-1 flex flex-col gap-1.5">
+        <label class="text-xs font-extrabold text-clinic-navy">نوع خدمت درخواستی</label>
+        <select name="treatment_type" class="w-full px-4 py-3 rounded-xl bg-clinic-surface border border-clinic-blue/20 text-xs sm:text-sm focus:outline-none focus:border-clinic-blue font-semibold">
+          <option value="مشاوره و تشخیص اولیه" {% if form_data.treatment_type == "مشاوره و تشخیص اولیه" %}selected{% endif %}>مشاوره و معاینه اولیه</option>
+          <option value="اوزون تراپی (Ozone)" {% if form_data.treatment_type == "اوزون تراپی (Ozone)" %}selected{% endif %}>اوزون تراپی تخصصی</option>
+          <option value="پی آر پی درمانی (PRP)" {% if form_data.treatment_type == "پی آر پی درمانی (PRP)" %}selected{% endif %}>پی آر پی درمانی (PRP)</option>
+          <option value="تزریق اپیدورال / لیزر / RF" {% if form_data.treatment_type == "تزریق اپیدورال / لیزر / RF" %}selected{% endif %}>تزریق اپیدورال / لیزر / RF</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-extrabold text-clinic-navy">شرح مختصر علائم یا نتیجه MRI (اختیاری)</label>
+      <textarea name="description" rows="3" maxlength="2000" placeholder="علائم درد، مدت زمان شروع یا خلاصه گزارش MRI خود را بنویسید..." class="w-full px-4 py-3 rounded-xl bg-clinic-surface border border-clinic-blue/20 text-xs sm:text-sm focus:outline-none focus:border-clinic-blue font-semibold">{{ form_data.description|default:'' }}</textarea>
+    </div>
+
+    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-clinic-blue to-clinic-navy hover:from-clinic-navy hover:to-clinic-blue text-white text-sm font-black shadow-lg shadow-clinic-blue/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+      <i data-lucide="send" class="w-4 h-4 text-[#80ffea]"></i>
+      <span>ثبت درخواست نوبت و هماهنگی تلفنی</span>
+    </button>
+  </form>
+{% endif %}

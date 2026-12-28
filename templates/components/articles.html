@@ -1,0 +1,62 @@
+<section id="articles" x-data="{ cat: 'all' }" class="py-12 sm:py-16 bg-clinic-surface border-t border-clinic-blue/15">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="flex flex-col gap-2.5 max-w-2xl">
+        <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white border border-clinic-blue/20 text-clinic-blue text-xs font-extrabold shadow-sm">
+          <i data-lucide="book-open" class="w-4 h-4 text-clinic-teal"></i>
+          <span>مقالات علمی و آموزش به بیمار</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-clinic-navy tracking-tight">تازه‌ترین مقالات و راهنمای درمان‌های غیرجراحی درد</h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">مطالب علمی گردآوری‌شده توسط کلینیک درد دکتر محمدحسین قدرتی برای آگاهی بیماران از روش‌های نوین تشخیص و درمان دیسک کمر، آرتروز، اوزون‌تراپی و PRP.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-clinic-blue/15 shadow-sm">
+        <button type="button" @click="cat = 'all'" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer" :class="cat === 'all' ? 'bg-gradient-to-l from-clinic-navy to-clinic-blue text-white shadow-md' : 'text-slate-600 hover:text-clinic-navy hover:bg-clinic-surface'">همه مقالات ({{ articles|length }})</button>
+        <button type="button" @click="cat = 'spine'" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer" :class="cat === 'spine' ? 'bg-gradient-to-l from-clinic-navy to-clinic-blue text-white shadow-md' : 'text-slate-600 hover:text-clinic-navy hover:bg-clinic-surface'">دیسک و ستون فقرات</button>
+        <button type="button" @click="cat = 'joints'" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer" :class="cat === 'joints' ? 'bg-gradient-to-l from-clinic-navy to-clinic-blue text-white shadow-md' : 'text-slate-600 hover:text-clinic-navy hover:bg-clinic-surface'">مفاصل و ارتوپدی</button>
+        <button type="button" @click="cat = 'modern'" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer" :class="cat === 'modern' ? 'bg-gradient-to-l from-clinic-navy to-clinic-blue text-white shadow-md' : 'text-slate-600 hover:text-clinic-navy hover:bg-clinic-surface'">روش‌های نوین درمان</button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-stretch gap-6">
+      {% for article in articles %}
+        <article
+          x-show="cat === 'all' || cat === '{{ article.category }}'"
+          x-transition
+          class="flex-1 min-w-[290px] md:min-w-[340px] bg-white rounded-3xl overflow-hidden border border-clinic-blue/15 shadow-sm hover:shadow-xl hover:border-clinic-blue transition-all flex flex-col justify-between group">
+          <div class="flex flex-col">
+            <div class="h-36 bg-gradient-to-l from-clinic-navy via-[#006da3] to-clinic-blue p-5 flex flex-col justify-between relative overflow-hidden">
+              <div class="pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-clinic-teal/25 blur-xl"></div>
+              <div class="flex items-center justify-between gap-2 relative z-10">
+                <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 backdrop-blur-sm text-white border border-white/20">{{ article.get_category_display }}</span>
+                <span class="text-[11px] font-bold text-sky-100 flex items-center gap-1">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-clinic-mint"></i>
+                  {{ article.read_time }}
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-sky-100 text-[11px] font-semibold relative z-10">
+                <span>نویسنده: کلینیک دکتر محمدحسین قدرتی</span>
+                <span>{{ article.jalali_date }}</span>
+              </div>
+            </div>
+
+            <div class="p-6 flex flex-col gap-3">
+              <h3 class="text-base sm:text-lg font-black text-clinic-navy group-hover:text-clinic-blue transition-colors leading-snug">{{ article.title }}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify">{{ article.summary }}</p>
+            </div>
+          </div>
+
+          <div class="px-6 pb-6 pt-2">
+            <a href="{% url 'article_detail' article.slug %}" class="w-full py-3 px-4 rounded-2xl bg-clinic-surface group-hover:bg-clinic-blue text-clinic-navy group-hover:text-white text-xs font-extrabold flex items-center justify-between transition-colors cursor-pointer">
+              <span class="flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                مطالعه مقاله کامل و نکات پزشکی
+              </span>
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>

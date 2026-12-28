@@ -1,0 +1,284 @@
+<!-- 3-Slide Interactive Hero -->
+<section
+  x-data="heroSlider({{ slides|length }})"
+  class="relative overflow-hidden bg-gradient-to-b from-white via-clinic-surface to-[#e4f2fb] pt-6 pb-12 sm:py-10 lg:py-12 border-b border-clinic-blue/15">
+  <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-clinic-blue/5 blur-3xl"></div>
+  <div class="pointer-events-none absolute bottom-0 -left-24 w-96 h-96 rounded-full bg-clinic-teal/10 blur-3xl"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
+    <!-- Control Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-sm p-2 rounded-2xl border border-clinic-blue/20 shadow-sm">
+      <div class="flex flex-wrap items-center gap-1.5 flex-1">
+        {% for s in slides %}
+          <button
+            type="button"
+            @click="go({{ forloop.counter0 }})"
+            class="flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer"
+            :class="current === {{ forloop.counter0 }} ? 'bg-gradient-to-l from-clinic-navy to-clinic-blue text-white shadow-md shadow-clinic-blue/20' : 'text-slate-600 hover:text-clinic-navy hover:bg-clinic-surface'">
+            <span class="w-2 h-2 rounded-full" :class="current === {{ forloop.counter0 }} ? 'bg-clinic-mint' : 'bg-slate-300'"></span>
+            <span>{{ s.tab_title }}</span>
+          </button>
+        {% endfor %}
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          @click="autoPlay = !autoPlay"
+          class="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer"
+          :class="autoPlay ? 'bg-clinic-surface text-clinic-blue border-clinic-blue/20' : 'bg-slate-100 text-slate-500 border-slate-200'">
+          <i x-show="autoPlay" data-lucide="pause" class="w-3.5 h-3.5"></i>
+          <i x-show="!autoPlay" x-cloak data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" x-text="autoPlay ? 'پخش خودکار' : 'متوقف'"></span>
+        </button>
+        <button type="button" @click="prev()" class="w-9 h-9 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white border border-clinic-blue/20 flex items-center justify-center transition-colors cursor-pointer" aria-label="اسلاید قبلی">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+        <button type="button" @click="next()" class="w-9 h-9 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white border border-clinic-blue/20 flex items-center justify-center transition-colors cursor-pointer" aria-label="اسلاید بعدی">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Slides -->
+    {% for s in slides %}
+      <div
+        x-show="current === {{ forloop.counter0 }}"
+        {% if not forloop.first %}x-cloak{% endif %}
+        class="flex flex-col lg:flex-row items-stretch justify-between gap-8 lg:gap-10 animate-slide-fade">
+
+        <!-- Right Content -->
+        <div class="flex-1 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-clinic-blue/10 text-clinic-blue border border-clinic-blue/25">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-clinic-teal"></i>
+                {{ s.badge }}
+              </span>
+              <span x-show="$store.ui.selectedTopicLabel" x-cloak class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-clinic-teal/15 text-[#00665b] border border-clinic-teal/30">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                <span>موضوع انتخابی: <span x-text="$store.ui.selectedTopicLabel"></span></span>
+              </span>
+            </div>
+
+            <{% if forloop.first %}h1{% else %}h2{% endif %} class="text-2xl sm:text-3xl lg:text-4xl font-black text-clinic-navy leading-[1.4] tracking-tight">
+              {{ s.title }}
+            </{% if forloop.first %}h1{% else %}h2{% endif %}>
+
+            <div class="inline-flex items-center gap-2.5 bg-gradient-to-l from-clinic-teal/15 via-clinic-blue/10 to-transparent px-4 py-2.5 rounded-2xl border-r-4 border-clinic-teal">
+              <i data-lucide="shield-check" class="w-5 h-5 text-clinic-teal shrink-0"></i>
+              <span class="text-sm sm:text-base font-extrabold text-clinic-navy">{{ s.highlight }}</span>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-600 leading-8 text-justify">{{ s.description }}</p>
+
+            <div class="flex flex-col gap-2.5 pt-1">
+              {% for feat in s.features %}
+                <div class="flex items-start gap-2.5 bg-white/80 px-3.5 py-2.5 rounded-xl border border-clinic-blue/15 shadow-sm">
+                  <i data-lucide="check-circle-2" class="w-5 h-5 text-clinic-teal shrink-0 mt-0.5"></i>
+                  <span class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">{{ feat }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-5 pt-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <a href="{% url 'contact' %}" class="flex items-center justify-center gap-2.5 bg-gradient-to-l from-clinic-blue to-clinic-navy hover:from-clinic-navy hover:to-clinic-blue text-white text-sm sm:text-base font-extrabold px-6 py-3.5 rounded-2xl shadow-lg shadow-clinic-blue/25 transition-all hover:-translate-y-0.5 cursor-pointer">
+                <i data-lucide="calendar" class="w-5 h-5 text-[#80ffea]"></i>
+                <span>نوبت‌دهی و مشاوره با دکتر قدرتی</span>
+              </a>
+              <a href="{% url 'treatment_group' 'ozone' %}" class="flex items-center justify-center gap-2 bg-white hover:bg-clinic-surface text-clinic-navy border-2 border-clinic-blue/25 hover:border-clinic-blue text-sm font-extrabold px-5 py-3.5 rounded-2xl shadow-sm transition-all cursor-pointer">
+                <i data-lucide="layers" class="w-4 h-4 text-clinic-blue"></i>
+                <span>راهنمای جامع اوزون‌تراپی و PRP</span>
+              </a>
+            </div>
+
+            <div class="flex flex-wrap items-stretch gap-2.5 sm:gap-3">
+              {% for metric in s.metrics %}
+                <div class="flex-1 min-w-[135px] bg-white rounded-2xl p-3 border border-clinic-blue/20 shadow-sm flex flex-col justify-between">
+                  <span class="text-[11px] font-semibold text-slate-500">{{ metric.label }}</span>
+                  <span class="text-xs sm:text-sm font-black text-clinic-navy mt-1 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-clinic-teal shrink-0"></span>
+                    {{ metric.value }}
+                  </span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Left Visual Illustration Card -->
+        <div class="lg:w-[440px] xl:w-[470px] shrink-0 flex flex-col">
+          <div class="flex-1 bg-gradient-to-b from-clinic-navy via-[#006699] to-clinic-blue rounded-3xl p-6 text-white shadow-2xl border border-white/15 flex flex-col justify-between gap-6 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/20">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-clinic-navy shadow-md shrink-0">
+                  <i data-lucide="stethoscope" class="w-6 h-6 text-clinic-blue"></i>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-sm sm:text-base font-black text-white">{{ clinic.doctor_name|default:"دکتر محمدحسین قدرتی" }}</span>
+                  <span class="text-[11px] text-sky-100 font-medium">{{ clinic.doctor_title|default:"متخصص بیهوشی و فلوشیپ فوق تخصصی درد" }}</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-clinic-teal text-white text-[10px] font-extrabold shrink-0">تبریز</span>
+            </div>
+
+            <div class="my-auto py-4 flex flex-col items-center justify-center text-center relative">
+              <div class="w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-white/10 border-2 border-white/20 flex items-center justify-center animate-pulse-slow shadow-inner relative">
+                {% if s.visual_type == "spine" %}
+                  <svg class="w-28 h-28 text-white" viewBox="0 0 120 120" fill="none">
+                    <rect x="44" y="14" width="32" height="12" rx="5" fill="#e0f2fe" />
+                    <rect x="42" y="31" width="36" height="13" rx="5" fill="#bae6fd" />
+                    <rect x="40" y="49" width="40" height="14" rx="6" fill="#00e6cc" />
+                    <rect x="42" y="68" width="36" height="13" rx="5" fill="#bae6fd" />
+                    <rect x="44" y="86" width="32" height="12" rx="5" fill="#e0f2fe" />
+                    <circle cx="60" cy="56" r="28" stroke="#00e6cc" stroke-width="2" stroke-dasharray="4 4" />
+                    <circle cx="60" cy="56" r="36" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.5" />
+                    <circle cx="60" cy="56" r="5" fill="#005580" />
+                  </svg>
+                {% elif s.visual_type == "ozone" %}
+                  <svg class="w-28 h-28 text-white" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="34" r="16" fill="#00e6cc" fill-opacity="0.9" />
+                    <circle cx="38" cy="74" r="16" fill="#38bdf8" fill-opacity="0.9" />
+                    <circle cx="82" cy="74" r="16" fill="#38bdf8" fill-opacity="0.9" />
+                    <line x1="52" y1="47" x2="44" y2="61" stroke="white" stroke-width="3" />
+                    <line x1="68" y1="47" x2="76" y2="61" stroke="white" stroke-width="3" />
+                    <line x1="54" y1="74" x2="66" y2="74" stroke="white" stroke-width="3" stroke-dasharray="3 3" />
+                    <text x="60" y="39" text-anchor="middle" fill="#005580" font-size="13" font-weight="bold">O₃</text>
+                    <text x="38" y="79" text-anchor="middle" fill="#005580" font-size="12" font-weight="bold">O</text>
+                    <text x="82" y="79" text-anchor="middle" fill="#005580" font-size="12" font-weight="bold">O</text>
+                  </svg>
+                {% else %}
+                  <svg class="w-28 h-28 text-white" viewBox="0 0 120 120" fill="none">
+                    <path d="M42 22 C42 44, 50 48, 60 48 C70 48, 78 44, 78 22" stroke="#e0f2fe" stroke-width="8" stroke-linecap="round" />
+                    <path d="M42 98 C42 76, 50 72, 60 72 C70 72, 78 76, 78 98" stroke="#e0f2fe" stroke-width="8" stroke-linecap="round" />
+                    <ellipse cx="60" cy="60" rx="22" ry="8" fill="#00e6cc" />
+                    <circle cx="48" cy="60" r="3" fill="#005580" />
+                    <circle cx="60" cy="60" r="3.5" fill="#005580" />
+                    <circle cx="72" cy="60" r="3" fill="#005580" />
+                    <circle cx="60" cy="60" r="36" stroke="#00e6cc" stroke-width="1.5" stroke-dasharray="5 5" />
+                  </svg>
+                {% endif %}
+                <span class="absolute -bottom-2 bg-white text-clinic-navy text-[11px] font-black px-3.5 py-1 rounded-full shadow-md">درمان سرپایی و بدون جراحی</span>
+              </div>
+
+              <h3 class="text-base sm:text-lg font-extrabold text-white mt-5">{{ s.visual_title }}</h3>
+              <p class="text-xs text-sky-100 mt-1 max-w-xs leading-relaxed">{{ s.visual_subtitle }}</p>
+            </div>
+
+            <div class="flex flex-col gap-2 bg-black/15 p-3.5 rounded-2xl border border-white/10">
+              <span class="text-[11px] font-bold text-sky-200">سرفصل‌های تخصصی این بخش:</span>
+              <div class="flex flex-wrap gap-1.5">
+                {% for tag in s.visual_tags %}
+                  <button
+                    type="button"
+                    data-tag="{{ tag }}"
+                    @click="$store.ui.selectedTopicLabel = $el.dataset.tag; $store.ui.goToSection('treatments-explorer')"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer"
+                    :class="$store.ui.selectedTopicLabel === $el.dataset.tag ? 'bg-clinic-mint text-clinic-navy shadow-sm' : 'bg-white/10 hover:bg-white/20 text-white'">
+                    {{ tag }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 4 Quick-Access Clinic Cards -->
+<section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 pb-12 relative z-20" x-data="{ copied: null }">
+  <div class="flex flex-col md:flex-row flex-wrap lg:flex-nowrap items-stretch justify-between gap-4">
+    <!-- Card 1: Visiting Days -->
+    <div class="flex-1 min-w-[240px] bg-white rounded-3xl p-5 border border-clinic-blue/20 shadow-lg shadow-clinic-navy/5 hover:shadow-xl hover:border-clinic-blue transition-all flex flex-col justify-between gap-4 group">
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-2xl bg-clinic-surface group-hover:bg-clinic-blue text-clinic-blue group-hover:text-white flex items-center justify-center transition-colors">
+            <i data-lucide="clock" class="w-6 h-6"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-clinic-teal/15 text-[#007f72]">با تعیین وقت قبلی</span>
+        </div>
+        <div>
+          <h3 class="text-base font-black text-clinic-navy">روزهای ویزیت کلینیک درد</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">{{ clinic.visit_hours|default:"پذیرش و معاینه بیماران از شنبه تا چهارشنبه (ساعات عصر) با هماهنگی تلفنی قبلی." }}</p>
+        </div>
+      </div>
+      <a href="{% url 'contact' %}" class="w-full py-2.5 px-3 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-extrabold flex items-center justify-between transition-colors cursor-pointer">
+        <span>مشاهده برنامه حضور و نوبت‌دهی</span>
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </a>
+    </div>
+
+    <!-- Card 2: Direct Phones -->
+    <div class="flex-1 min-w-[240px] bg-white rounded-3xl p-5 border border-clinic-blue/20 shadow-lg shadow-clinic-navy/5 hover:shadow-xl hover:border-clinic-blue transition-all flex flex-col justify-between gap-4 group">
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-2xl bg-clinic-surface group-hover:bg-clinic-blue text-clinic-blue group-hover:text-white flex items-center justify-center transition-colors">
+            <i data-lucide="phone" class="w-6 h-6"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-clinic-blue/10 text-clinic-blue">پاسخگویی مستقیم</span>
+        </div>
+        <div>
+          <h3 class="text-base font-black text-clinic-navy">تلفن‌های تماس کلینیک</h3>
+          <div class="flex flex-col gap-1.5 mt-2">
+            {% for p in clinic.phone_list %}
+              <div data-phone="{{ p.display }}" x-data="{ phone: $el.dataset.phone }" class="flex items-center justify-between bg-clinic-surface/80 px-2.5 py-1.5 rounded-xl text-xs">
+                <a href="{{ p.tel }}" dir="ltr" class="font-black text-clinic-navy hover:text-clinic-blue">{{ p.display }}</a>
+                <button
+                  type="button"
+                  @click="navigator.clipboard?.writeText(phone); copied = phone; setTimeout(() => copied = null, 2000)"
+                  class="text-[10px] font-bold text-clinic-blue hover:text-clinic-navy flex items-center gap-1 cursor-pointer">
+                  <span x-show="copied === phone" x-cloak class="text-clinic-teal flex items-center gap-1">کپی شد</span>
+                  <span x-show="copied !== phone" class="flex items-center gap-1">کپی</span>
+                </button>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Address & Krooki -->
+    <div class="flex-1 min-w-[240px] bg-white rounded-3xl p-5 border border-clinic-blue/20 shadow-lg shadow-clinic-navy/5 hover:shadow-xl hover:border-clinic-blue transition-all flex flex-col justify-between gap-4 group">
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-2xl bg-clinic-surface group-hover:bg-clinic-blue text-clinic-blue group-hover:text-white flex items-center justify-center transition-colors">
+            <i data-lucide="map-pin" class="w-6 h-6"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-clinic-navy/10 text-clinic-navy">تبریز - باغشمال</span>
+        </div>
+        <div>
+          <h3 class="text-base font-black text-clinic-navy">کروکی و آدرس کلینیک</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">{{ clinic.address_fa|default:"تبریز، چهارراه باغشمال، ابتدای خیابان ۱۷ شهریور جدید، ساختمان شماره ۱۰، طبقه پنجم" }}</p>
+        </div>
+      </div>
+      <a href="{% url 'contact' %}#krooki" class="w-full py-2.5 px-3 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-extrabold flex items-center justify-between transition-colors cursor-pointer">
+        <span>مشاهده کروکی و نقشه دسترسی</span>
+        <i data-lucide="navigation" class="w-4 h-4"></i>
+      </a>
+    </div>
+
+    <!-- Card 4: Treatable Conditions -->
+    <div class="flex-1 min-w-[240px] bg-white rounded-3xl p-5 border border-clinic-blue/20 shadow-lg shadow-clinic-navy/5 hover:shadow-xl hover:border-clinic-blue transition-all flex flex-col justify-between gap-4 group">
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-2xl bg-clinic-surface group-hover:bg-clinic-blue text-clinic-blue group-hover:text-white flex items-center justify-center transition-colors">
+            <i data-lucide="activity" class="w-6 h-6"></i>
+          </div>
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-clinic-teal/15 text-[#007f72]">{{ total_conditions }} حوزه تخصصی</span>
+        </div>
+        <div>
+          <h3 class="text-base font-black text-clinic-navy">بیماری‌های قابل درمان</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">دیسک کمر و گردن، سیاتیک، آرتروز زانو و شانه، میگرن، درد لگن و کنترل دردهای سرطانی بدون جراحی.</p>
+        </div>
+      </div>
+      <a href="{% url 'condition_list' %}" class="w-full py-2.5 px-3 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-extrabold flex items-center justify-between transition-colors cursor-pointer">
+        <span>مشاهده فهرست کامل بیماری‌ها</span>
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </a>
+    </div>
+  </div>
+</section>

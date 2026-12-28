@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@source "../../templates/**/*.html";
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2-variations"),
+       url("../fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --color-clinic-navy: #005580;
+  --color-clinic-blue: #0088cc;
+  --color-clinic-teal: #00a896;
+  --color-clinic-mint: #00e6cc;
+  --color-clinic-surface: #f0f7fc;
+  --color-clinic-footer: #003d5c;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideFade {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulseSlow {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+.animate-fade-down { animation: fadeDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-slide-fade { animation: slideFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-pulse-slow { animation: pulseSlow 4s ease-in-out infinite; }

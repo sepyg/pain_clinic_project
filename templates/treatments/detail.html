@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.label }} | {{ clinic.clinic_name|default:"کلینیک درد دکتر محمدحسین قدرتی" }}{% endblock %}
+{% block meta_description %}{{ topic.summary|truncatechars:155 }}{% endblock %}
+
+{% block content %}
+<section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 flex flex-col gap-8">
+  <nav aria-label="مسیر صفحه" class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500">
+    <a href="{% url 'home' %}" class="hover:text-clinic-blue transition-colors">صفحه اصلی</a>
+    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+    <a href="{% url 'treatment_group' topic.group.key %}" class="hover:text-clinic-blue transition-colors">{{ topic.group.nav_label }}</a>
+    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+    <span class="text-clinic-navy">{{ topic.label }}</span>
+  </nav>
+
+  <div class="flex flex-col lg:flex-row items-start gap-8">
+    <article class="flex-1 bg-white rounded-3xl p-6 sm:p-10 border border-clinic-blue/20 shadow-sm flex flex-col gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-clinic-teal/15 text-[#007f72]">{{ topic.group.badge }}</span>
+        <span class="text-xs font-bold text-slate-400">کلینیک فوق تخصصی درد تبریز</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-black text-clinic-navy leading-snug">{{ topic.heading }}</h1>
+      <p class="text-sm sm:text-base text-slate-600 leading-8 text-justify">{{ topic.summary }}</p>
+
+      {% if topic.points %}
+        <div class="flex flex-col gap-3 pt-2">
+          <h2 class="text-base sm:text-lg font-black text-clinic-navy">نکات علمی و بالینی</h2>
+          {% for pt in topic.points %}
+            <div class="flex items-start gap-2.5 bg-clinic-surface/70 p-4 rounded-2xl border border-clinic-blue/15">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-clinic-teal shrink-0 mt-0.5"></i>
+              <span class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">{{ pt }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-100">
+        <div class="flex-1 min-w-[140px] bg-clinic-surface p-3.5 rounded-xl">
+          <span class="text-[11px] text-slate-500 block">مدت زمان</span>
+          <strong class="text-xs sm:text-sm font-black text-clinic-navy">{{ topic.stat_time }}</strong>
+        </div>
+        <div class="flex-1 min-w-[140px] bg-clinic-surface p-3.5 rounded-xl">
+          <span class="text-[11px] text-slate-500 block">نوع بی‌حسی</span>
+          <strong class="text-xs sm:text-sm font-black text-clinic-navy">{{ topic.stat_anesthesia }}</strong>
+        </div>
+        <div class="flex-1 min-w-[140px] bg-clinic-surface p-3.5 rounded-xl">
+          <span class="text-[11px] text-slate-500 block">نتیجه بالینی</span>
+          <strong class="text-xs sm:text-sm font-black text-clinic-teal">{{ topic.stat_success }}</strong>
+        </div>
+      </div>
+
+      <div class="pt-4 flex flex-wrap items-center gap-3">
+        <a href="{% url 'contact' %}" class="px-6 py-3.5 rounded-2xl bg-gradient-to-l from-clinic-blue to-clinic-navy hover:from-clinic-navy hover:to-clinic-blue text-white text-sm font-black shadow-md flex items-center gap-2 transition-all">
+          <i data-lucide="calendar" class="w-4 h-4 text-[#80ffea]"></i>
+          <span>درخواست نوبت و ارزیابی حضوری</span>
+        </a>
+        <a href="{% url 'treatment_group' topic.group.key %}" class="px-5 py-3.5 rounded-2xl bg-clinic-surface hover:bg-clinic-blue/15 text-clinic-navy text-sm font-bold transition-colors">
+          همه سرفصل‌های {{ topic.group.nav_label }}
+        </a>
+      </div>
+    </article>
+
+    <aside class="w-full lg:w-80 shrink-0 bg-white rounded-3xl p-5 border border-clinic-blue/20 shadow-sm flex flex-col gap-3">
+      <h2 class="text-sm font-black text-clinic-navy pb-2 border-b border-slate-100">سایر سرفصل‌های {{ topic.group.nav_label }}</h2>
+      {% for sib in siblings %}
+        <a href="{% url 'treatment_detail' topic.group.key sib.slug %}" class="px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-between transition-all {% if sib.slug == topic.slug %}bg-clinic-blue text-white shadow-sm{% else %}bg-clinic-surface/70 text-slate-700 hover:bg-clinic-surface hover:text-clinic-blue{% endif %}">
+          <span>{{ sib.label }}</span>
+          <i data-lucide="chevron-left" class="w-4 h-4 shrink-0"></i>
+        </a>
+      {% endfor %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

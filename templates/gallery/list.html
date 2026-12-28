@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}نگارخانه کلینیک | {{ clinic.clinic_name|default:"کلینیک درد دکتر محمدحسین قدرتی" }}{% endblock %}
+
+{% block content %}
+  {{ gallery_data|json_script:"gallery-data" }}
+  {% include "components/gallery.html" %}
+{% endblock %}
+
+{% block modals %}
+  <div x-show="$store.ui.lightboxIndex !== null" x-cloak @click.self="$store.ui.lightboxIndex = null" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div x-show="$store.ui.lightboxIndex !== null" class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-white/20 animate-fade-down">
+      <div class="h-64 sm:h-72 bg-gradient-to-br p-6 flex flex-col justify-between text-white relative" :class="$store.ui.gallery[$store.ui.lightboxIndex]?.visualTheme || 'from-clinic-navy to-clinic-blue'">
+        <img x-show="$store.ui.gallery[$store.ui.lightboxIndex]?.imageUrl" :src="$store.ui.gallery[$store.ui.lightboxIndex]?.imageUrl" :alt="$store.ui.gallery[$store.ui.lightboxIndex]?.title" class="absolute inset-0 w-full h-full object-cover">
+        <div x-show="$store.ui.gallery[$store.ui.lightboxIndex]?.imageUrl" class="absolute inset-0 bg-black/35"></div>
+        <div class="flex items-center justify-between relative z-10">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/20 backdrop-blur-sm">
+            <span x-text="$store.ui.gallery[$store.ui.lightboxIndex]?.categoryLabel"></span>
+            — تصویر <span x-text="($store.ui.lightboxIndex ?? 0) + 1"></span> از <span x-text="$store.ui.gallery.length"></span>
+          </span>
+          <button type="button" @click="$store.ui.lightboxIndex = null" class="w-9 h-9 rounded-xl bg-black/25 hover:bg-black/40 flex items-center justify-center text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="my-auto flex flex-col items-center text-center gap-3 relative z-10">
+          <h3 class="text-lg sm:text-xl font-black" x-text="$store.ui.gallery[$store.ui.lightboxIndex]?.title"></h3>
+          <span class="text-xs text-sky-100" dir="ltr" x-text="$store.ui.gallery[$store.ui.lightboxIndex]?.subtitle"></span>
+        </div>
+      </div>
+      <div class="p-6 flex flex-col gap-5">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify" x-text="$store.ui.gallery[$store.ui.lightboxIndex]?.description"></p>
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <button type="button" @click="$store.ui.prevImage()" class="px-3.5 py-2.5 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i><span>تصویر قبلی</span></button>
+            <button type="button" @click="$store.ui.nextImage()" class="px-3.5 py-2.5 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer"><span>تصویر بعدی</span><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+          </div>
+          <button type="button" @click="$store.ui.lightboxIndex = null" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition-colors cursor-pointer">بستن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

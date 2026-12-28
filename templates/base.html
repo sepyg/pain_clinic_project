@@ -1,0 +1,124 @@
+{% load static clinic_tags %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="htmx-config" content='{"selfRequestsOnly":true,"allowScriptTags":false}'>
+  <title>{% block title %}{{ clinic.clinic_name|default:"کلینیک درد دکتر محمدحسین قدرتی" }} | فوق تخصص درد در تبریز{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}کلینیک فوق تخصصی درد دکتر محمدحسین قدرتی در تبریز — درمان غیرجراحی دیسک کمر، سیاتیک، آرتروز زانو با PRP و اوزون‌تراپی بدون جراحی باز.{% endblock %}">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  <style>[x-cloak] { display: none !important; }</style>
+  <script>
+    document.addEventListener("alpine:init", () => {
+      const readJson = (id) => {
+        const el = document.getElementById(id);
+        if (!el) return [];
+        try {
+          return JSON.parse(el.textContent);
+        } catch {
+          return [];
+        }
+      };
+
+      Alpine.store("ui", {
+        activeModal: null,        // 'schedule' | 'krooki' | null
+        selectedCondition: null,
+        selectedArticle: null,
+        lightboxIndex: null,
+        selectedTopicLabel: "",
+        conditions: readJson("conditions-data"),
+        articles: readJson("articles-data"),
+        gallery: readJson("gallery-data"),
+
+        openCondition(slug) {
+          this.selectedCondition = this.conditions.find((c) => c.id === slug) || null;
+        },
+        openArticle(slug) {
+          this.selectedArticle = this.articles.find((a) => a.id === slug) || null;
+        },
+        openLightbox(idx) {
+          this.lightboxIndex = idx;
+        },
+        prevImage() {
+          if (!this.gallery.length) return;
+          this.lightboxIndex = (this.lightboxIndex - 1 + this.gallery.length) % this.gallery.length;
+        },
+        nextImage() {
+          if (!this.gallery.length) return;
+          this.lightboxIndex = (this.lightboxIndex + 1) % this.gallery.length;
+        },
+        closeAll() {
+          this.activeModal = null;
+          this.selectedCondition = null;
+          this.selectedArticle = null;
+          this.lightboxIndex = null;
+        },
+        goToSection(id) {
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+        },
+        selectTreatment(group, topic, label = "") {
+          this.selectedTopicLabel = label;
+          window.dispatchEvent(new CustomEvent("select-treatment", { detail: { group, topic, label } }));
+          this.goToSection("treatments-explorer");
+        },
+      });
+
+      Alpine.data("heroSlider", (total) => ({
+        current: 0,
+        total,
+        autoPlay: true,
+        timer: null,
+        init() {
+          if (this.total > 1) {
+            this.timer = setInterval(() => {
+              if (this.autoPlay) this.current = (this.current + 1) % this.total;
+            }, 6500);
+          }
+        },
+        next() {
+          if (!this.total) return;
+          this.current = (this.current + 1) % this.total;
+          this.autoPlay = false;
+        },
+        prev() {
+          if (!this.total) return;
+          this.current = (this.current - 1 + this.total) % this.total;
+          this.autoPlay = false;
+        },
+        go(idx) {
+          this.current = idx;
+          this.autoPlay = false;
+        },
+      }));
+    });
+  </script>
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/alpine.min.js' %}" defer></script>
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% clinic_json_ld clinic %}
+</head>
+<body
+  id="top"
+  x-data
+  @keydown.escape.window="$store.ui.closeAll()"
+  class="bg-clinic-surface text-[#1e293b] antialiased min-h-screen flex flex-col selection:bg-clinic-blue selection:text-white">
+
+  {% include "components/header.html" %}
+
+  <main class="flex-1 flex flex-col">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "components/footer.html" %}
+  {% block modals %}{% endblock %}
+
+  <script src="{% static 'js/lucide.min.js' %}"></script>
+  <script>
+    const refreshIcons = () => { if (window.lucide) lucide.createIcons(); };
+    document.addEventListener("DOMContentLoaded", refreshIcons);
+    document.addEventListener("htmx:afterSwap", refreshIcons);
+  </script>
+</body>
+</html>

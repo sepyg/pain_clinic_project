@@ -1,0 +1,11 @@
+{% if status == "success" %}
+  <div class="px-5 py-3 rounded-xl bg-clinic-teal text-white text-xs font-extrabold flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+    <span>{{ message|default:"عضویت شما در خبرنامه کلینیک دکتر قدرتی با موفقیت ثبت شد." }}</span>
+  </div>
+{% else %}
+  <div class="px-5 py-3 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center gap-2">
+    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+    <span>{{ message }}</span>
+  </div>
+{% endif %}

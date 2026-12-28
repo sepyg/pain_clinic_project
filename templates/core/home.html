@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+  {% include "components/hero.html" %}
+
+  <section class="py-12 sm:py-16 bg-white border-t border-clinic-blue/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-clinic-teal">خدمات تخصصی بازساختی</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-clinic-navy mt-1">درمان‌های غیرجراحی اوزون‌تراپی و پی آر پی (PRP)</h2>
+        </div>
+        <a href="{% url 'about' %}" class="text-xs sm:text-sm font-extrabold text-clinic-blue hover:text-clinic-navy flex items-center gap-1.5">
+          <span>آشنایی بیشتر با کلینیک و دکتر قدرتی</span>
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% for grp in treatment_groups %}
+          <div class="bg-clinic-surface rounded-3xl p-6 sm:p-8 border border-clinic-blue/20 flex flex-col justify-between gap-6">
+            <div class="flex flex-col gap-3">
+              <span class="self-start px-3 py-1 rounded-full text-xs font-extrabold bg-clinic-teal/15 text-[#007f72]">{{ grp.badge }}</span>
+              <h3 class="text-xl font-black text-clinic-navy">{{ grp.title }}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ grp.subtitle }}</p>
+              <div class="flex flex-wrap gap-2 pt-2">
+                {% for sub in grp.sub_topics.all %}
+                  <a href="{% url 'treatment_detail' grp.key sub.slug %}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-bold border border-clinic-blue/15 transition-colors">{{ sub.label }}</a>
+                {% endfor %}
+              </div>
+            </div>
+            <a href="{% url 'treatment_group' grp.key %}" class="self-start px-5 py-3 rounded-2xl bg-clinic-navy hover:bg-clinic-blue text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-colors">
+              <span>مشاهده کامل بخش {{ grp.nav_label }}</span>
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16 bg-clinic-surface border-t border-clinic-blue/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-clinic-teal">حوزه‌های درمانی</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-clinic-navy mt-1">بیماری‌های قابل درمان در کلینیک درد</h2>
+        </div>
+        <a href="{% url 'condition_list' %}" class="px-5 py-2.5 rounded-xl bg-clinic-blue hover:bg-clinic-navy text-white text-xs font-extrabold flex items-center gap-1.5 self-start transition-colors">
+          <span>مشاهده همه بیماری‌ها ({{ total_conditions }})</span>
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        {% for cond in featured_conditions %}
+          <a href="{% url 'condition_detail' cond.slug %}" class="bg-white rounded-3xl p-5 border border-clinic-blue/20 hover:border-clinic-blue hover:shadow-lg transition-all flex flex-col justify-between gap-4 group">
+            <div class="flex flex-col gap-2.5">
+              <span class="self-start px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-clinic-blue/10 text-clinic-navy">{{ cond.get_category_display }}</span>
+              <h3 class="text-base font-black text-clinic-navy group-hover:text-clinic-blue transition-colors">{{ cond.title }}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">{{ cond.short_desc|truncatechars:110 }}</p>
+            </div>
+            <span class="text-xs font-extrabold text-clinic-blue flex items-center justify-between pt-2 border-t border-slate-100">
+              <span>مشاهده جزئیات درمان</span>
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16 bg-white border-t border-clinic-blue/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold text-clinic-teal">آموزش به بیمار</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-clinic-navy mt-1">تازه‌ترین مقالات علمی کلینیک</h2>
+        </div>
+        <a href="{% url 'article_list' %}" class="px-5 py-2.5 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-extrabold flex items-center gap-1.5 self-start transition-colors">
+          <span>مشاهده همه مقالات</span>
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for article in featured_articles %}
+          <a href="{% url 'article_detail' article.slug %}" class="bg-clinic-surface/60 rounded-3xl p-6 border border-clinic-blue/15 hover:border-clinic-blue hover:shadow-lg transition-all flex flex-col justify-between gap-4 group">
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <span class="text-clinic-blue">{{ article.get_category_display }}</span>
+                <span>{{ article.jalali_date }}</span>
+              </div>
+              <h3 class="text-base font-black text-clinic-navy group-hover:text-clinic-blue leading-snug">{{ article.title }}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">{{ article.summary|truncatechars:120 }}</p>
+            </div>
+            <span class="text-xs font-extrabold text-clinic-blue flex items-center justify-between pt-2 border-t border-clinic-blue/10">
+              <span>مطالعه مقاله کامل</span>
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 bg-clinic-surface border-t border-clinic-blue/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-gradient-to-l from-clinic-navy via-[#006699] to-clinic-blue rounded-3xl p-8 sm:p-10 text-white flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
+        <div class="flex flex-col gap-2 text-center lg:text-right">
+          <h2 class="text-xl sm:text-2xl font-black">آماده دریافت مشاوره تخصصی و رزرو نوبت در تبریز هستید؟</h2>
+          <p class="text-xs sm:text-sm text-sky-100">نشانی دقیق، کروکی دسترسی، شماره‌های مستقیم و فرم آنلاین نوبت‌دهی در صفحه تماس با ما در دسترس است.</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+          <a href="{% url 'contact' %}" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-clinic-mint text-clinic-navy text-sm font-black shadow-md transition-colors flex items-center gap-2">
+            <i data-lucide="calendar" class="w-4 h-4 text-clinic-blue"></i>
+            <span>نوبت‌دهی و تماس با ما</span>
+          </a>
+          <a href="{% url 'gallery_list' %}" class="px-5 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-sm font-bold transition-colors flex items-center gap-2">
+            <i data-lucide="image" class="w-4 h-4 text-clinic-mint"></i>
+            <span>مشاهده نگارخانه کلینیک</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

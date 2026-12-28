@@ -1,0 +1,126 @@
+<footer class="bg-clinic-footer text-white border-t-4 border-clinic-blue">
+  <!-- Newsletter Bar -->
+  <div class="bg-gradient-to-l from-clinic-navy via-[#006699] to-clinic-blue py-8 px-4 sm:px-6 lg:px-8 border-b border-white/15">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3.5 text-right">
+        <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <i data-lucide="mail" class="w-6 h-6 text-[#80ffea]"></i>
+        </div>
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-white">عضویت در خبرنامه سلامت و اطلاعیه‌های کلینیک درد</h3>
+          <p class="text-xs text-sky-100 mt-0.5">شماره همراه یا ایمیل خود را وارد کنید تا جدیدترین مقالات آموزشی و برنامه حضور کلینیک را دریافت نمایید.</p>
+        </div>
+      </div>
+
+      <form
+        hx-post="{% url 'submit_newsletter' %}"
+        hx-swap="outerHTML"
+        class="w-full lg:w-auto flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+        {% csrf_token %}
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+        <input type="tel" name="mobile" maxlength="20" placeholder="شماره تلفن همراه (0914...)" class="flex-1 sm:w-48 px-4 py-3 rounded-xl bg-white/95 text-slate-800 text-xs font-bold focus:outline-none">
+        <input type="email" name="email" maxlength="254" placeholder="آدرس ایمیل شما" class="flex-1 sm:w-52 px-4 py-3 rounded-xl bg-white/95 text-slate-800 text-xs font-bold focus:outline-none">
+        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-clinic-teal hover:bg-[#008577] text-white text-xs font-black shadow-md transition-colors shrink-0 cursor-pointer">عضویت در خبرنامه</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main 4-Column Footer -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col gap-10">
+    <div class="flex flex-wrap justify-between gap-8">
+      <!-- Col 1: Clinic Identity -->
+      <div class="flex-1 min-w-[250px] flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white flex items-center justify-center text-clinic-navy">
+            <i data-lucide="stethoscope" class="w-6 h-6 text-clinic-blue"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-black text-white">{{ clinic.clinic_name|default:"کلینیک درد دکتر محمدحسین قدرتی" }}</h4>
+            <span class="text-[11px] text-sky-200 block">{{ clinic.doctor_title|default:"متخصص بیهوشی و فلوشیپ فوق تخصصی درد" }}</span>
+          </div>
+        </div>
+        <p class="text-xs text-sky-100/85 leading-7 text-justify">
+          مرکز تخصصی درمان‌های غیرجراحی و کم‌تهاجمی دیسک کمر، گردن، سیاتیک، آرتروز مفاصل، اوزون‌تراپی، پی آر پی (PRP)، لیزر دیسک، رادیوفرکوئنسی و کنترل دردهای سرطانی در تبریز.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          {% if clinic.telegram_url %}
+            <a href="{{ clinic.telegram_url }}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-clinic-blue text-xs font-bold text-sky-100 hover:text-white border border-white/15 transition-colors flex items-center gap-1.5">
+              <i data-lucide="share-2" class="w-3.5 h-3.5 text-clinic-mint"></i><span>تلگرام کلینیک</span>
+            </a>
+          {% endif %}
+          {% if clinic.instagram_url %}
+            <a href="{{ clinic.instagram_url }}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-clinic-blue text-xs font-bold text-sky-100 hover:text-white border border-white/15 transition-colors flex items-center gap-1.5">
+              <i data-lucide="share-2" class="w-3.5 h-3.5 text-clinic-mint"></i><span>اینستاگرام</span>
+            </a>
+          {% endif %}
+          {% if clinic.aparat_url %}
+            <a href="{{ clinic.aparat_url }}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-clinic-blue text-xs font-bold text-sky-100 hover:text-white border border-white/15 transition-colors flex items-center gap-1.5">
+              <i data-lucide="share-2" class="w-3.5 h-3.5 text-clinic-mint"></i><span>کانال آپارات</span>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Col 2 & 3: Dynamic Ozone & PRP Links -->
+      {% for grp in treatment_groups %}
+        <div class="min-w-[180px] flex flex-col gap-3">
+          <h4 class="text-sm font-black text-[#80ffea] border-b border-white/15 pb-2">خدمات {{ grp.nav_label }}</h4>
+          <ul class="flex flex-col gap-2 text-xs text-sky-100">
+            {% for sub in grp.sub_topics.all %}
+              <li>
+                <a
+                  href="{% url 'treatment_detail' grp.key sub.slug %}"
+                  {% if request.path == "/" %}
+                    data-group="{{ grp.key }}"
+                    data-topic="{{ sub.slug }}"
+                    data-label="{{ sub.label }}"
+                    @click.prevent="$store.ui.selectTreatment($el.dataset.group, $el.dataset.topic, $el.dataset.label)"
+                  {% endif %}
+                  class="hover:text-clinic-mint transition-colors flex items-center gap-1.5">
+                  <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-clinic-blue shrink-0"></i>
+                  <span>{{ sub.label }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+
+      <!-- Col 4: Contact -->
+      <div class="flex-1 min-w-[240px] flex flex-col gap-3">
+        <h4 class="text-sm font-black text-[#80ffea] border-b border-white/15 pb-2">نشانی و تلفن‌های کلینیک درد</h4>
+        <p class="text-xs text-sky-100 leading-relaxed flex items-start gap-2">
+          <i data-lucide="map-pin" class="w-4 h-4 text-clinic-mint shrink-0 mt-0.5"></i>
+          <span>{{ clinic.address_fa|default:"تبریز، چهارراه باغشمال، ابتدای خیابان ۱۷ شهریور جدید، ساختمان شماره ۱۰، طبقه ۵" }}</span>
+        </p>
+        <div class="flex flex-col gap-1.5 text-xs" dir="ltr">
+          {% for p in clinic.phone_list %}
+            <a href="{{ p.tel }}" class="bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl flex items-center justify-between text-white font-bold transition-colors">
+              <span>{{ p.display }}</span>
+              <span class="text-[11px] text-[#80ffea]" dir="rtl">{{ p.label }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO Tags -->
+    {% if clinic.seo_tags %}
+      <div class="pt-6 border-t border-white/10 flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-bold text-sky-200 ml-2">برچسب‌ها:</span>
+        {% for tag in clinic.seo_tags %}
+          <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] text-sky-100/80">#{{ tag }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Copyright & Back to Top -->
+    <div class="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-sky-200/80">
+      <p>© کلیه حقوق این وب‌سایت متعلق به <strong>{{ clinic.clinic_name|default:"کلینیک فوق تخصصی درد دکتر محمدحسین قدرتی" }} (godrati.com)</strong> می‌باشد.</p>
+      <a href="#top" @click.prevent="window.scrollTo({ top: 0, behavior: 'smooth' })" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-clinic-blue text-white font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
+        <span>بازگشت به بالای صفحه</span>
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+      </a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,209 @@
+<!-- 1. Visiting Hours Modal -->
+<div x-show="$store.ui.activeModal === 'schedule'" x-cloak @click.self="$store.ui.activeModal = null" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-clinic-blue/20 animate-fade-down">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-clinic-surface text-clinic-blue flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5"></i></div>
+        <div>
+          <h3 class="text-base font-extrabold text-clinic-navy">روزهای ویزیت و نوبت‌دهی کلینیک</h3>
+          <p class="text-xs text-slate-500">{{ clinic.clinic_name }}</p>
+        </div>
+      </div>
+      <button type="button" @click="$store.ui.activeModal = null" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="py-4 flex flex-col gap-3 text-xs sm:text-sm text-slate-700">
+      <div class="bg-clinic-surface p-3.5 rounded-2xl border border-clinic-blue/20 flex flex-col gap-1.5">
+        <span class="font-extrabold text-clinic-navy">برنامه حضور در مطب:</span>
+        <p class="leading-relaxed text-slate-600">{{ clinic.visit_hours }}</p>
+      </div>
+      <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+        <p class="font-bold text-clinic-navy mb-2">تلفن‌های مستقیم نوبت‌دهی:</p>
+        <div class="flex flex-col gap-2" dir="ltr">
+          {% for p in clinic.phone_list %}
+            <a href="{{ p.tel }}" class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-clinic-blue text-clinic-navy font-bold transition-colors">
+              <span>{{ p.display }}</span>
+              <span class="text-[11px] text-clinic-blue" dir="rtl">{{ p.label }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <button type="button" @click="$store.ui.activeModal = null" class="w-full py-3 rounded-xl bg-clinic-blue hover:bg-clinic-navy text-white font-bold text-sm transition-colors cursor-pointer">بستن پنجره</button>
+  </div>
+</div>
+
+<!-- 2. Krooki Modal -->
+<div x-show="$store.ui.activeModal === 'krooki'" x-cloak @click.self="$store.ui.activeModal = null" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-clinic-blue/20 animate-fade-down">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-clinic-surface text-clinic-blue flex items-center justify-center"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+        <div>
+          <h3 class="text-base font-extrabold text-clinic-navy">کروکی و آدرس کلینیک درد دکتر قدرتی</h3>
+          <p class="text-xs text-slate-500">تبریز — چهارراه باغشمال، ابتدای ۱۷ شهریور جدید</p>
+        </div>
+      </div>
+      <button type="button" @click="$store.ui.activeModal = null" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="my-4 rounded-2xl bg-clinic-surface border border-clinic-blue/20 p-4 flex flex-col gap-3">
+      <svg class="w-full h-48 rounded-xl bg-white border border-sky-100" viewBox="0 0 400 180">
+        <rect x="0" y="75" width="400" height="30" fill="#e2e8f0" />
+        <rect x="175" y="0" width="34" height="180" fill="#e2e8f0" />
+        <line x1="0" y1="90" x2="400" y2="90" stroke="#94a3b8" stroke-dasharray="6 6" />
+        <line x1="192" y1="0" x2="192" y2="180" stroke="#94a3b8" stroke-dasharray="6 6" />
+        <text x="85" y="94" fill="#334155" font-size="11" font-weight="bold" text-anchor="middle">خیابان ۱۷ شهریور جدید</text>
+        <text x="310" y="94" fill="#334155" font-size="11" font-weight="bold" text-anchor="middle">خیابان امام / باغشمال</text>
+        <circle cx="192" cy="90" r="22" fill="#005580" />
+        <text x="192" y="94" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">چهارراه باغشمال</text>
+        <rect x="75" y="22" width="110" height="42" rx="10" fill="#0088cc" />
+        <polygon points="130,64 124,74 136,74" fill="#0088cc" />
+        <text x="130" y="40" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">کلینیک دکتر قدرتی</text>
+        <text x="130" y="55" fill="#e0f2fe" font-size="9" text-anchor="middle">ساختمان ۱۰ - طبقه ۵</text>
+      </svg>
+      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed"><strong class="text-clinic-navy">نشانی دقیق:</strong> {{ clinic.address_fa }}</p>
+    </div>
+    <button type="button" @click="$store.ui.activeModal = null" class="w-full py-3 rounded-xl bg-clinic-blue hover:bg-clinic-navy text-white font-bold text-sm transition-colors cursor-pointer">متوجه شدم</button>
+  </div>
+</div>
+
+<!-- 3. Condition Detail Modal -->
+<div x-show="$store.ui.selectedCondition" x-cloak @click.self="$store.ui.selectedCondition = null" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div x-show="$store.ui.selectedCondition" class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-clinic-blue/20 animate-fade-down max-h-[88vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-clinic-surface text-clinic-blue flex items-center justify-center"><i data-lucide="stethoscope" class="w-6 h-6"></i></div>
+        <div>
+          <span class="text-[11px] font-extrabold text-clinic-teal" x-text="$store.ui.selectedCondition?.categoryLabel"></span>
+          <h3 class="text-base sm:text-lg font-black text-clinic-navy" x-text="$store.ui.selectedCondition?.title"></h3>
+        </div>
+      </div>
+      <button type="button" @click="$store.ui.selectedCondition = null" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+
+    <div class="py-4 flex flex-col gap-4 text-xs sm:text-sm">
+      <p class="text-slate-600 leading-relaxed text-justify" x-text="$store.ui.selectedCondition?.shortDesc"></p>
+      <div class="bg-clinic-surface p-4 rounded-2xl border border-clinic-blue/20 flex flex-col gap-1.5">
+        <span class="font-extrabold text-clinic-navy">پروتکل درمانی در کلینیک دکتر قدرتی:</span>
+        <p class="text-slate-700 font-semibold leading-relaxed" x-text="$store.ui.selectedCondition?.method"></p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <div class="flex-1 min-w-[140px] bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <span class="text-[11px] text-slate-500 block">مدت زمان اقدام</span>
+          <strong class="text-clinic-navy text-xs sm:text-sm" x-text="$store.ui.selectedCondition?.duration"></strong>
+        </div>
+        <div class="flex-1 min-w-[140px] bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <span class="text-[11px] text-slate-500 block">دوره نقاهت</span>
+          <strong class="text-clinic-navy text-xs sm:text-sm" x-text="$store.ui.selectedCondition?.recovery"></strong>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <span class="font-extrabold text-clinic-navy">مزایای این روش درمانی:</span>
+        <template x-for="(h, i) in ($store.ui.selectedCondition?.highlights || [])" :key="i">
+          <div class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-slate-100">
+            <span class="w-2 h-2 rounded-full bg-clinic-teal mt-2 shrink-0"></span>
+            <span class="text-slate-700 font-medium" x-text="h"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 pt-2">
+      <button
+        type="button"
+        @click="const area = $store.ui.selectedCondition?.title; $store.ui.selectedCondition = null; $dispatch('prefill-pain-area', { area }); $store.ui.goToSection('contact')"
+        class="flex-1 py-3 rounded-xl bg-clinic-blue hover:bg-clinic-navy text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+        رزرو نوبت برای درمان این بیماری
+      </button>
+      <button type="button" @click="$store.ui.selectedCondition = null" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">بستن</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Article Reader Modal -->
+<div x-show="$store.ui.selectedArticle" x-cloak @click.self="$store.ui.selectedArticle = null" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div x-show="$store.ui.selectedArticle" class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-clinic-blue/20 animate-fade-down max-h-[88vh] flex flex-col">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div class="flex items-center gap-2.5">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-clinic-surface text-clinic-blue" x-text="$store.ui.selectedArticle?.categoryLabel"></span>
+        <span class="text-xs text-slate-400" x-text="$store.ui.selectedArticle?.date"></span>
+      </div>
+      <button type="button" @click="$store.ui.selectedArticle = null" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+
+    <div class="py-4 overflow-y-auto flex flex-col gap-4 text-xs sm:text-sm">
+      <h2 class="text-lg sm:text-xl font-black text-clinic-navy leading-snug" x-text="$store.ui.selectedArticle?.title"></h2>
+      <div class="bg-gradient-to-l from-clinic-teal/15 to-clinic-surface p-4 rounded-2xl border-r-4 border-clinic-teal">
+        <span class="text-xs font-extrabold text-clinic-navy block mb-1">نکته بالینی دکتر محمدحسین قدرتی:</span>
+        <p class="text-slate-700 font-semibold leading-relaxed" x-text="$store.ui.selectedArticle?.clinicalNote"></p>
+      </div>
+      <template x-for="(sec, idx) in ($store.ui.selectedArticle?.sections || [])" :key="idx">
+        <div class="flex flex-col gap-1.5">
+          <h4 class="font-black text-clinic-navy text-sm sm:text-base" x-text="sec.heading"></h4>
+          <p class="text-slate-600 leading-7 text-justify" x-text="sec.body"></p>
+        </div>
+      </template>
+      <div class="bg-clinic-surface p-4 rounded-2xl border border-clinic-blue/15 flex flex-col gap-2">
+        <span class="font-extrabold text-clinic-navy">جمع‌بندی و توصیه‌های کلیدی:</span>
+        <template x-for="(t, idx) in ($store.ui.selectedArticle?.takeaways || [])" :key="idx">
+          <div class="flex items-center gap-2 text-slate-700 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-clinic-teal shrink-0"></span>
+            <span x-text="t"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+      <button type="button" @click="$store.ui.selectedArticle = null; $store.ui.goToSection('contact')" class="flex-1 py-3 rounded-xl bg-clinic-blue hover:bg-clinic-navy text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer">نوبت‌دهی و مشاوره در کلینیک</button>
+      <a :href="'/articles/' + encodeURIComponent($store.ui.selectedArticle?.id || '') + '/'" class="px-4 py-3 rounded-xl bg-clinic-surface hover:bg-clinic-blue/15 text-clinic-navy font-bold text-xs sm:text-sm transition-colors">صفحه کامل</a>
+      <button type="button" @click="$store.ui.selectedArticle = null" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">بستن</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Gallery Lightbox Modal -->
+<div x-show="$store.ui.lightboxIndex !== null" x-cloak @click.self="$store.ui.lightboxIndex = null" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div x-show="$store.ui.lightboxIndex !== null" class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-white/20 animate-fade-down">
+    <div
+      class="h-64 sm:h-72 bg-gradient-to-br p-6 flex flex-col justify-between text-white relative"
+      :class="$store.ui.gallery[$store.ui.lightboxIndex]?.visualTheme || 'from-clinic-navy to-clinic-blue'">
+      <img
+        x-show="$store.ui.gallery[$store.ui.lightboxIndex]?.imageUrl"
+        :src="$store.ui.gallery[$store.ui.lightboxIndex]?.imageUrl"
+        :alt="$store.ui.gallery[$store.ui.lightboxIndex]?.title"
+        class="absolute inset-0 w-full h-full object-cover">
+      <div x-show="$store.ui.gallery[$store.ui.lightboxIndex]?.imageUrl" class="absolute inset-0 bg-black/35"></div>
+
+      <div class="flex items-center justify-between relative z-10">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/20 backdrop-blur-sm">
+          <span x-text="$store.ui.gallery[$store.ui.lightboxIndex]?.categoryLabel"></span>
+          — تصویر <span x-text="($store.ui.lightboxIndex ?? 0) + 1"></span> از <span x-text="$store.ui.gallery.length"></span>
+        </span>
+        <button type="button" @click="$store.ui.lightboxIndex = null" class="w-9 h-9 rounded-xl bg-black/25 hover:bg-black/40 flex items-center justify-center text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="my-auto flex flex-col items-center text-center gap-3 relative z-10">
+        <div x-show="!$store.ui.gallery[$store.ui.lightboxIndex]?.imageUrl" class="w-20 h-20 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center">
+          <i data-lucide="stethoscope" class="w-10 h-10 text-[#80ffea]"></i>
+        </div>
+        <h3 class="text-lg sm:text-xl font-black" x-text="$store.ui.gallery[$store.ui.lightboxIndex]?.title"></h3>
+        <span class="text-xs text-sky-100" dir="ltr" x-text="$store.ui.gallery[$store.ui.lightboxIndex]?.subtitle"></span>
+      </div>
+    </div>
+
+    <div class="p-6 flex flex-col gap-5">
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed text-justify" x-text="$store.ui.gallery[$store.ui.lightboxIndex]?.description"></p>
+      <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+        <div class="flex items-center gap-2">
+          <button type="button" @click="$store.ui.prevImage()" class="px-3.5 py-2.5 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i><span>تصویر قبلی</span>
+          </button>
+          <button type="button" @click="$store.ui.nextImage()" class="px-3.5 py-2.5 rounded-xl bg-clinic-surface hover:bg-clinic-blue text-clinic-navy hover:text-white text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer">
+            <span>تصویر بعدی</span><i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button type="button" @click="$store.ui.lightboxIndex = null" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition-colors cursor-pointer">بستن نگارخانه</button>
+      </div>
+    </div>
+  </div>
+</div>
