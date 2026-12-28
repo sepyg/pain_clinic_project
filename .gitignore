@@ -8,3 +8,4 @@ staticfiles/
 tailwindcss.exe
 archive/
 apply_fixes.py
+.idea/
